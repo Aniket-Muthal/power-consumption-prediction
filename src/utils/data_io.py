@@ -104,3 +104,80 @@ def save_data(
         raise ValueError(f"Unsupported format: {format}")
     
     return file_path
+
+#----------------------------------------------------------------------------#
+#---------------------------INTERNAL HELPERS---------------------------------#
+#----------------------------------------------------------------------------#
+
+def _load_csv(path):
+    """
+    Internal helper to load a CSV file from a fixed path.
+
+    PARAMETERS
+    ----------
+    path (pathlib.Path): Full path to CSV file 
+
+    RETURNS
+    -------
+    pd.DataFrame: Loaded dataset
+
+    RAISES
+    ------
+    FileNotFoundError: If file does not exists
+    """
+    if not path.exists():
+        raise FileNotFoundError(f"File not found: {path}")
+    return pd.read_csv(path)
+
+
+def _save_csv(df, path):
+    """
+    Internal helper to save DataFrame as CSV to a fixed path
+
+    Automatically creates parent directories if required
+
+    PARAMETERS
+    ----------
+    df (pd.DataFrame): DataFrame to save
+    path (pathlib.Path): Full destination path
+
+    RETURNS
+    ------
+    pathlib.Path: Path to the saved file
+    """
+    path.parent.mkdir(parents = True, exist_ok = True)
+    df.to_csv(path, index = False)
+    return path
+
+
+#------------------------HIGH LEVEL WRAPPERS---------------------------------#
+
+#----------------------------------------------------------------------------#
+#-----------------------------RAW DATA---------------------------------------#
+#----------------------------------------------------------------------------#
+
+def load_raw_data():
+    return _load_csv(config.RAW_FILE_PATH)
+
+#----------------------------------------------------------------------------#
+#----------------------------CLEANED DATA------------------------------------#
+#----------------------------------------------------------------------------#
+
+def save_clean_train(df):
+    return _save_csv(df, config.CLEANED_TRAIN_PATH)
+
+def save_clean_val(df):
+    return _save_csv(df, config.CLEANED_VAL_PATH)
+
+def save_clean_test(df):
+    return _save_csv(df, config.CLEANED_TEST_PATH)
+
+
+def load_clean_train():
+    return _load_csv(config.CLEANED_TRAIN_PATH)
+
+def load_clean_val():
+    return _load_csv(config.CLEANED_VAL_PATH)
+
+def load_clean_test():
+    return _load_csv(config.CLEANED_TEST_PATH)
