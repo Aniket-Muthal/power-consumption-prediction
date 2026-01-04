@@ -5,6 +5,7 @@ from src.core import config
 from src.core.logging_setup import get_logger
 from src.utils.data_io import load_data, save_data
 from src.components.data_cleaning import clean_data
+from src.components.data_split import split_clean_data
 
 logger = get_logger(name = "main", log_file = config.ORCHESTRATION_LOG_PATH)
 
@@ -38,6 +39,43 @@ def main():
         logger.error(f"Data validation / cleaning failed: {e}", exc_info = True)
         raise
 
+    #-----------------------------------------------------------------------------------#
+    #-----------------------------Step 2: DATA SPLIT------------------------------------#
+    #-----------------------------------------------------------------------------------#
+
+    logger.info("[STEP 2] Data split started")
+
+    try:
+        train_df, val_df, test_df = split_clean_data(cleaned_df)
+
+        save_data(
+            train_df, filename = config.CLEAN_TRAIN_PARQUET,
+            format = 'parquet', path = config.CLEANED_TRAIN_DIR
+        )
+        
+        save_data(
+            val_df, filename = config.CLEAN_VAL_PARQUET,
+            format = 'parquet', path = config.CLEANED_VAL_DIR
+        )
+        
+        save_data(
+            test_df, filename = config.CLEAN_TEST_PARQUET,
+            format = 'parquet', path = config.CLEANED_TEST_DIR
+        )
+        
+        logger.info(
+            f"Split sizes (samples, features) | "
+            f"train = {train_df.shape} | "
+            f"val = {val_df.shape} | "
+            f"test = {test_df.shape}"
+        )
+
+        logger.info("Clean datasets persisted successfully")
+        logger.info("[STEP 2] Data split completed")
+
+    except Exception as e:
+        logger.error(f"Data split failed: {e}", exc_info=True)
+        raise 
 
 if __name__ == '__main__':
     main()
