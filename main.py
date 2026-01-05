@@ -5,11 +5,13 @@ from src.core import config
 from src.core.logging_setup import get_logger
 from src.utils.data_io import (
     load_data, save_data,
-    save_refined_train, save_refined_val, save_refined_test
+    save_refined_train, save_refined_val, save_refined_test,
+    save_transformed_train, save_transformed_val, save_transformed_test
 )
 from src.components.data_cleaning import clean_data
 from src.components.data_split import split_clean_data
 from src.components.transformer_refinement import RefinementTransformer
+from src.components.transformer_enrichment import EnrichmentScaler
 
 logger = get_logger(name = "main", log_file = config.ORCHESTRATION_LOG_PATH)
 
@@ -119,6 +121,47 @@ def main():
 
     except Exception as e:
         logger.error(f"Data refinement failed: {e}", exc_info=True)
+        raise
+
+    #-----------------------------------------------------------------------------------#
+    #------------------------Step 4: FEATURE ENGINEERING II-----------------------------#
+    #-----------------------------------------------------------------------------------#
+
+    logger.info("[STEP 4] Feature preprocessing - enrichment, encoding/scaling started")
+
+    try:
+        # Instantiate and apply enrichment + scaling
+        feature_preprocessor = EnrichmentScaler()
+
+        train_final = feature_preprocessor.fit_transform(refined_train)
+        val_final = feature_preprocessor.transform(refined_val)
+        test_final = feature_preprocessor.transform(refined_test)
+
+        train_final_df = pd.concat([train_final, refined_train_df[config.TARGET_FEATURE]], axis = 1)
+        val_final_df = pd.concat([val_final, refined_val_df[config.TARGET_FEATURE]], axis = 1)
+        test_final_df = pd.concat([test_final, refined_test_df[config.TARGET_FEATURE]], axis = 1)
+
+        # # Save transformed datasets
+        save_transformed_train(train_final_df)
+        save_transformed_val(val_final_df)
+        save_transformed_test(test_final_df)
+
+        # # Save transformer for reproducibility
+        feature_preprocessor.save(config.TRANSFORMER_PATH_ENRICHMENT)
+
+        logger.info("Feature preprocessor fitted on refined training data")
+        logger.info(
+            f"Transformed feature matrix shapes | "
+            f"train = {train_final.shape} | "
+            f"val = {val_final.shape} | "
+            f"test = {test_final.shape}"
+        )
+        logger.info("Transformed datasets saved")
+        logger.info("Serialized enrichment transformer object saved for reproducibility")
+        logger.info("[STEP 4] Feature preprocessing - enrichment, encoding/scaling completed")
+
+    except Exception as e:
+        logger.error(f"Feature preprocessing failed: {e}", exc_info=True)
         raise
 
 if __name__ == '__main__':
