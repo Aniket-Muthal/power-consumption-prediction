@@ -1,3 +1,14 @@
+"""
+config.py
+---------
+
+Centralized project configuration, constants, and file paths.
+
+This module serves as a single source of truth for configuration values
+used across training, evaluation, and deployment workflows.
+"""
+
+
 from pathlib import Path
 from datetime import datetime
 
