@@ -3,9 +3,13 @@ import pandas as pd
 
 from src.core import config
 from src.core.logging_setup import get_logger
-from src.utils.data_io import load_data, save_data
+from src.utils.data_io import (
+    load_data, save_data,
+    save_refined_train, save_refined_val, save_refined_test
+)
 from src.components.data_cleaning import clean_data
 from src.components.data_split import split_clean_data
+from src.components.transformer_refinement import RefinementTransformer
 
 logger = get_logger(name = "main", log_file = config.ORCHESTRATION_LOG_PATH)
 
@@ -76,6 +80,46 @@ def main():
     except Exception as e:
         logger.error(f"Data split failed: {e}", exc_info=True)
         raise 
+
+    #-----------------------------------------------------------------------------------#
+    #----------------Step 3: DATA REFINEMENT - FEATURE ENGINEERING I--------------------#
+    #-----------------------------------------------------------------------------------#
+
+    logger.info("[STEP 3] Data refinement started")
+
+    try:
+        refinement_transformer = RefinementTransformer()
+
+        refined_train = refinement_transformer.fit_transform(train_df.drop(columns = [config.TARGET_FEATURE]))
+        refined_val = refinement_transformer.transform(val_df.drop(columns = [config.TARGET_FEATURE]))
+        refined_test = refinement_transformer.transform(test_df.drop(columns = [config.TARGET_FEATURE]))
+
+        refined_train_df = pd.concat([refined_train, train_df[config.TARGET_FEATURE]], axis = 1)
+        refined_val_df = pd.concat([refined_val, val_df[config.TARGET_FEATURE]], axis = 1)
+        refined_test_df = pd.concat([refined_test, test_df[config.TARGET_FEATURE]], axis = 1)
+
+        # Save refined datasets
+        save_refined_train(refined_train_df)
+        save_refined_val(refined_val_df)
+        save_refined_test(refined_test_df)
+
+        # Save transformer for reproducibility
+        refinement_transformer.save(config.TRANSFORMER_PATH_REFINEMENT)
+
+        logger.info("Refinement transformer fitted on training data")
+        logger.info(
+            f"Refinement applied (samples, features) | "
+            f"train = {refined_train.shape} | "
+            f"val = {refined_val.shape} | "
+            f"test = {refined_test.shape}"
+        )
+        logger.info("Refined datasets saved")
+        logger.info("Serialized refinement transformer object saved for reproducibility")
+        logger.info("[STEP 3] Data refinement completed")
+
+    except Exception as e:
+        logger.error(f"Data refinement failed: {e}", exc_info=True)
+        raise
 
 if __name__ == '__main__':
     main()
