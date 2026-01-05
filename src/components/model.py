@@ -1,3 +1,14 @@
+"""
+model.py
+--------
+
+Model training utilities for regression workflows.
+
+This module provides function to train machine learning model
+(Random Forest regressor) on preprocessed data and save
+the trained model to disk for later inference or evaluation.
+"""
+
 import joblib
 from src.core import config
 from sklearn.ensemble import RandomForestRegressor

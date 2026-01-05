@@ -1,3 +1,15 @@
+"""
+transformer_enrichement.py
+--------------------------
+
+Feature enrichment and scaling transformers for preprocessing datasets.
+
+This module provides scikit-learn compatible transformers that perform
+feature engineering, derive new numeric features, and apply scaling to
+produce model-ready datasets. Intended to be applied after initial data
+cleaning and refinement.
+"""
+
 import numpy as np
 import pandas as pd
 import joblib

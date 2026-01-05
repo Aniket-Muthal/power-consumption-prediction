@@ -1,3 +1,14 @@
+"""
+evaluation.py
+-------------
+
+Model evaluation utilities for regression workflows.
+
+This module provides function to compute performance metrics (R2, MAE, RMSE)
+for trained regression model on training and test datasets. Metrics are
+saved to disk for record-keeping and reproducibility.
+"""
+
 import numpy as np
 import pandas as pd
 import json

@@ -1,3 +1,15 @@
+"""
+pipeline_assembler.py
+---------------------
+
+Inference pipeline.
+
+This module provides class and function to build, combine, and persist
+pretrained transformers and model into a single pipeline. The resulting
+pipeline applies sequential data refinement and feature enrichment before
+generating predictions with the trained model.
+"""
+
 import joblib
 from src.core import config
 

@@ -1,3 +1,16 @@
+"""
+transformer_refinement.py
+-------------------------
+
+Data refinement transformer for preprocessing datasets.
+
+This module provides scikit-learn compatible transformer that clean,
+impute, and standardize features, ensuring consistent schemas for
+training and inference workflows. It includes utilities for dropping
+irrelevant columns and applying fallback imputation strategies to both
+categorical and numerical features.
+"""
+
 import numpy as np
 import pandas as pd
 import joblib

@@ -1,3 +1,12 @@
+"""
+data_split.py
+-------------
+
+Utilities for splitting data into train, validation, and test sets and
+saving the resulting datasets.
+"""
+
+
 import pandas as pd
 
 from typing import Tuple
@@ -24,12 +33,12 @@ def split_clean_data(data: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame, pd
     3. Split temporary set into validation and test sets
     4. Persist the resulting datasets to disk
 
-    Parameters
+    PARAMETERS
     ----------
     data : pd.DataFrame
         Cleaned input dataset containing features and the target column.
 
-    Returns
+    RETURNS
     -------
     Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]
         A tuple containing:
@@ -37,7 +46,7 @@ def split_clean_data(data: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame, pd
         - val_df   : Validation dataset
         - test_df  : Test dataset
 
-    Raises
+    RAISES
     ------
     ValueError
         If the target feature is not present in the input DataFrame.
