@@ -181,3 +181,26 @@ def load_clean_val():
 
 def load_clean_test():
     return _load_csv(config.CLEANED_TEST_PATH)
+
+#----------------------------------------------------------------------------#
+#---------------------------PROCESSED DATA-----------------------------------#
+#----------------------------------------------------------------------------#
+
+def save_refined_train(df):
+    return _save_csv(df, config.REFINED_TRAIN_PATH)
+
+def save_refined_val(df):
+    return _save_csv(df, config.REFINED_VAL_PATH)
+
+def save_refined_test(df):
+    return _save_csv(df, config.REFINED_TEST_PATH)
+
+
+def load_refined_train():
+    return _load_csv(config.REFINED_TRAIN_PATH)
+
+def load_refined_val():
+    return _load_csv(config.REFINED_VAL_PATH)
+
+def load_refined_test():
+    return _load_csv(config.REFINED_TEST_PATH)
