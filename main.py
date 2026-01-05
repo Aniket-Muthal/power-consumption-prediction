@@ -12,6 +12,8 @@ from src.components.data_cleaning import clean_data
 from src.components.data_split import split_clean_data
 from src.components.transformer_refinement import RefinementTransformer
 from src.components.transformer_enrichment import EnrichmentScaler
+from src.components.model import train_and_save_model
+from src.components.pipeline_assembler import build_and_save_pipeline
 
 logger = get_logger(name = "main", log_file = config.ORCHESTRATION_LOG_PATH)
 
@@ -19,9 +21,9 @@ def main():
 
     logger.info("End-to-end ML pipeline for 'Power Consumption Prediction' started")
 
-    #-----------------------------------------------------------------------------------#
-    #-----------------------------Step 1: DATA CLEANING---------------------------------#
-    #-----------------------------------------------------------------------------------#
+    #--------------------------------------------------------------------------------------------------------#
+    #-------------------------------Step 1: DATA VALIDATION & CLEANING---------------------------------------#
+    #--------------------------------------------------------------------------------------------------------#
 
     logger.info("[STEP 1] Raw data loading, validation & cleaning started")
 
@@ -45,9 +47,9 @@ def main():
         logger.error(f"Data validation / cleaning failed: {e}", exc_info = True)
         raise
 
-    #-----------------------------------------------------------------------------------#
-    #-----------------------------Step 2: DATA SPLIT------------------------------------#
-    #-----------------------------------------------------------------------------------#
+    #--------------------------------------------------------------------------------------------------------#
+    #-------------------------------------Step 2: DATA SPLIT-------------------------------------------------#
+    #--------------------------------------------------------------------------------------------------------#
 
     logger.info("[STEP 2] Data split started")
 
@@ -83,9 +85,9 @@ def main():
         logger.error(f"Data split failed: {e}", exc_info=True)
         raise 
 
-    #-----------------------------------------------------------------------------------#
-    #----------------Step 3: DATA REFINEMENT - FEATURE ENGINEERING I--------------------#
-    #-----------------------------------------------------------------------------------#
+    #--------------------------------------------------------------------------------------------------------#
+    #----------------------------Step 3: DATA REFINEMENT - FEATURE ENGINEERING I-----------------------------#
+    #--------------------------------------------------------------------------------------------------------#
 
     logger.info("[STEP 3] Data refinement started")
 
@@ -123,9 +125,9 @@ def main():
         logger.error(f"Data refinement failed: {e}", exc_info=True)
         raise
 
-    #-----------------------------------------------------------------------------------#
-    #------------------------Step 4: FEATURE ENGINEERING II-----------------------------#
-    #-----------------------------------------------------------------------------------#
+    #--------------------------------------------------------------------------------------------------------#
+    #------------------------------------Step 4: FEATURE ENGINEERING II--------------------------------------#
+    #--------------------------------------------------------------------------------------------------------#
 
     logger.info("[STEP 4] Feature preprocessing - enrichment, encoding/scaling started")
 
@@ -141,12 +143,12 @@ def main():
         val_final_df = pd.concat([val_final, refined_val_df[config.TARGET_FEATURE]], axis = 1)
         test_final_df = pd.concat([test_final, refined_test_df[config.TARGET_FEATURE]], axis = 1)
 
-        # # Save transformed datasets
+        # Save transformed datasets
         save_transformed_train(train_final_df)
         save_transformed_val(val_final_df)
         save_transformed_test(test_final_df)
 
-        # # Save transformer for reproducibility
+        # Save transformer for reproducibility
         feature_preprocessor.save(config.TRANSFORMER_PATH_ENRICHMENT)
 
         logger.info("Feature preprocessor fitted on refined training data")
@@ -162,6 +164,46 @@ def main():
 
     except Exception as e:
         logger.error(f"Feature preprocessing failed: {e}", exc_info=True)
+        raise
+
+    #--------------------------------------------------------------------------------------------------------#
+    #-------------------------------------Step 5a: MODEL TRAINING--------------------------------------------#
+    #--------------------------------------------------------------------------------------------------------#
+    
+    logger.info("[STEP 5a] Model training started")
+
+    try:
+        X_train = train_final
+        y_train = train_final_df[config.TARGET_FEATURE]
+
+        X_val = val_final
+        y_val = val_final_df[config.TARGET_FEATURE]
+
+        X_train_final = pd.concat([X_train, X_val], axis = 0)
+        y_train_final = pd.concat([y_train, y_val], axis = 0)
+
+        train_and_save_model(X_train_final, y_train_final)
+
+        logger.info("Model saved to disk for reproducibility")
+        logger.info("[Step 5a] Model training completed")
+
+    except Exception as e:
+        logger.error(f"Model training failed: {e}", exc_info=True)
+        raise
+
+    #--------------------------------------------------------------------------------------------------------#
+    # ------------------------------------STEP 5b: PIPELINE ASSEMBLY-----------------------------------------#
+    #--------------------------------------------------------------------------------------------------------#
+
+    logger.info("[Step 5b] Pipeline assembly started")
+
+    try:
+        build_and_save_pipeline()
+
+        logger.info("[Step 5b] Frozen inference pipeline saved")
+
+    except Exception as e:
+        logger.error(f"Model training or pipeline assembly failed: {e}", exc_info=True)
         raise
 
 if __name__ == '__main__':
