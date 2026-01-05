@@ -22,8 +22,8 @@ def train_and_save_model(X_train = None, y_train = None):
 
     RETURNS
     -------
-    None
-        The function saves the model to disk but does not return a value.
+    model
+        The function saves the model to disk and returns it.
     """
 
     model = RandomForestRegressor(**config.PARAM_GRID)
@@ -31,3 +31,5 @@ def train_and_save_model(X_train = None, y_train = None):
     model.fit(X_train, y_train)
 
     joblib.dump(model, config.MODEL_PATH)
+
+    return model
