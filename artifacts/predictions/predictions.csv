@@ -1,0 +1,2 @@
+air_quality_index,cloudiness,temperature,humidity,wind_speed,general_diffuse_flows,diffuse_flows,predicted_target
+156,0,28,60,0.085,182,176,38640.663440987875
