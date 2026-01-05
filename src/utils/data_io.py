@@ -1,3 +1,22 @@
+"""
+data_io.py
+----------
+
+Centralized data input/output utilities for the ML pipeline.
+
+This module provides:
+- Generic load/save helpers for common file formats (CSV, Excel, Parquet)
+- Project-specific high-level wrappers for raw, cleaned, refined, and
+  transformed datasets
+- A single source of truth for filesystem interactions via config-defined paths
+
+This module is used by:
+- Notebooks (experimentation)
+- Pipeline orchestration (main.py)
+- Source component modules
+- Training, evaluation, and inference components
+"""
+
 import pandas as pd
 from pathlib import Path
 from src.core import config

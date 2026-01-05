@@ -1,3 +1,17 @@
+"""
+eda_helpers.py
+--------------
+
+Exploratory Data Analysis (EDA) helper functions.
+
+This module provides reusable utilities for exploratory data analysis,
+including distribution visualization, categorical and numerical summaries,
+outlier detection, and percentile-based statistics. The functions are
+designed for quick, consistent analysis in notebooks and early-stage
+machine learning workflows.
+"""
+
+
 import numpy as np
 import pandas as pd
 import scipy.stats as stats

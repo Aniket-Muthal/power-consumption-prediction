@@ -1,3 +1,17 @@
+"""
+data_diagnostics.py
+-------------------
+Data Quality and Summary Utilities
+----------------------------------
+
+This module provides helper functions for exploratory data analysis (EDA),
+focusing on data quality checks and feature summaries. It includes utilities
+to detect duplicates, summarize unique values and datatypes, report missing
+values, and generate descriptive statistics for both numerical and categorical
+features.
+
+"""
+
 import pandas as pd
 from IPython.display import display
 
