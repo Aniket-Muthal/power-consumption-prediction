@@ -204,3 +204,26 @@ def load_refined_val():
 
 def load_refined_test():
     return _load_csv(config.REFINED_TEST_PATH)
+
+#----------------------------------------------------------------------------#
+#--------------------------TRANSFORMED DATA----------------------------------#
+#----------------------------------------------------------------------------#
+
+def save_transformed_train(df):
+    return _save_csv(df, config.TRANSFORMED_TRAIN_PATH)
+
+def save_transformed_val(df):
+    return _save_csv(df, config.TRANSFORMED_VAL_PATH)
+
+def save_transformed_test(df):
+    return _save_csv(df, config.TRANSFORMED_TEST_PATH)
+
+
+def load_transformed_train():
+    return _load_csv(config.TRANSFORMED_TRAIN_PATH)
+
+def load_transformed_val():
+    return _load_csv(config.TRANSFORMED_VAL_PATH)
+
+def load_transformed_test():
+    return _load_csv(config.TRANSFORMED_TEST_PATH)
